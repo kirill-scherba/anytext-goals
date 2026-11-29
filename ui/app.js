@@ -38,7 +38,10 @@ const STRINGS = {
     edit: 'изменить', editTitle: 'изменить', plus10: '+10%', minus10: '−10%',
     toArchive: 'в архив', back: 'вернуть', close: 'закрыть', done: 'сделано', remove: 'удалить',
     progress: 'прогресс, %', due: 'срок', deedGoal: 'какую цель двигает', saveHint: 'сохранить (Enter)', cancelHint: 'отменить (Esc)',
-    noLink: 'нет связи с модулем', gateway: 'шлюз {gateway}', version: 'цели {version}',
+    noLink: 'нет связи с модулем',
+    rhythm: 'план дня, обзор недели и уборка месяца',
+    rhythmOn: 'задачи созданы',
+    rhythmOff: 'задачи сняты', gateway: 'шлюз {gateway}', version: 'цели {version}',
     goalMissing: 'нет такой цели',
   },
   en: {
@@ -57,7 +60,10 @@ const STRINGS = {
     edit: 'edit', editTitle: 'edit', plus10: '+10%', minus10: '−10%',
     toArchive: 'archive', back: 'restore', close: 'complete', done: 'done', remove: 'delete',
     progress: 'progress, %', due: 'due date', deedGoal: 'which goal it moves', saveHint: 'save (Enter)', cancelHint: 'cancel (Esc)',
-    noLink: 'the module is not answering', gateway: 'gateway {gateway}', version: 'goals {version}',
+    noLink: 'the module is not answering',
+    rhythm: 'a plan of the day, a weekly review, a monthly cleanup',
+    rhythmOn: 'tasks created',
+    rhythmOff: 'tasks removed', gateway: 'gateway {gateway}', version: 'goals {version}',
     goalMissing: 'no such goal',
   },
 };
@@ -449,6 +455,33 @@ async function load() {
   }
 }
 
+// loadSettings reads the rhythm switch.
+async function loadSettings() {
+  try {
+    const s = await api('api/settings');
+    $('review-on').checked = !!s.review;
+  } catch (e) {
+    /* the switch stays as it is */
+  }
+}
+
+$('review-on').addEventListener('change', async (ev) => {
+  const on = ev.target.checked;
+  const note = $('rhythm-note');
+  note.textContent = '…';
+  try {
+    const res = await api('api/settings', { review: on });
+    if (res.error) {
+      note.textContent = res.error;
+      return;
+    }
+    note.textContent = on ? t('rhythmOn') : t('rhythmOff');
+  } catch (e) {
+    note.textContent = e.message || String(e);
+    ev.target.checked = !on;
+  }
+});
+
 async function loadStatus() {
   try {
     const s = await api('api/status');
@@ -706,4 +739,5 @@ try { startTab = localStorage.getItem(TAB_KEY) || 'goals'; } catch (e) { /* priv
 showTab(startTab);
 
 load();
+loadSettings();
 loadStatus();

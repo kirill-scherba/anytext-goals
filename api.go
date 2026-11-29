@@ -17,6 +17,9 @@ import (
 
 // app is the module: one memory of goals, one file of deeds.
 type app struct {
+	// self is the installation: the schedule lives there, not here.
+	self     string
+	review   bool
 	gateway  string
 	server   string
 	deeds    *deedStore
@@ -35,6 +38,8 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/goals", a.createGoal)
 	mux.HandleFunc("POST /api/goals/update", a.updateGoal)
 	mux.HandleFunc("POST /api/goals/delete", a.deleteGoal)
+	mux.HandleFunc("GET /api/settings", a.getSettings)
+	mux.HandleFunc("POST /api/settings", a.postSettings)
 	mux.HandleFunc("GET /api/deeds", a.listDeeds)
 	mux.HandleFunc("POST /api/deeds", a.addDeed)
 	mux.HandleFunc("POST /api/deeds/update", a.updateDeed)
@@ -275,4 +280,38 @@ func intOr(raw string, fallback int) int {
 		return n
 	}
 	return fallback
+}
+
+// getSettings answers what a person turned on.
+func (a *app) getSettings(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"review": a.reviewEnabled(), "installation": a.self})
+}
+
+// postSettings stores the switch and applies it at once: turning the rhythm on creates the tasks,
+// turning it off removes them.
+func (a *app) postSettings(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Review *bool `json:"review"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	if in.Review == nil {
+		fail(w, http.StatusBadRequest, errText("нет ни одного поля"))
+		return
+	}
+	if err := a.setReview(*in.Review); err != nil {
+		fail(w, http.StatusInternalServerError, err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	created, removed, err := a.ensureReviewTasks(ctx)
+	if err != nil {
+		// The switch is stored: the next start tries again, and the person is told what happened now.
+		writeJSON(w, http.StatusOK, map[string]any{"review": a.reviewEnabled(), "error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"review": a.reviewEnabled(), "created": created, "removed": removed})
 }

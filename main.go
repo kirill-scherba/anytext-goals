@@ -13,16 +13,18 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // version is the module's own version.
-const version = "0.2.6"
+const version = "0.3.0"
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:7880", "address to listen on (loopback only)")
@@ -54,9 +56,31 @@ func main() {
 	a := &app{
 		gateway:  proxy,
 		server:   "memory-store-mcp",
+		self:     self,
 		deeds:    newDeedStore(filepath.Join(settings, "deeds.json")),
 		settings: settings,
 	}
+	a.loadSettings()
+
+	// The rhythm: a plan of the day, a weekly review, a monthly cleanup. The installation may still be
+	// starting, so the first attempt is not the last one - and a failure is never fatal: goals work
+	// without the schedule, they just stay quiet (29.11.2026).
+	go func() {
+		for i := 0; i < 6; i++ {
+			time.Sleep(time.Duration(2+i*3) * time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			created, removed, err := a.ensureReviewTasks(ctx)
+			cancel()
+			if err != nil {
+				log.Printf("цели: расписание пока не приняло задачи: %v", err)
+				continue
+			}
+			if len(created) > 0 || len(removed) > 0 {
+				log.Printf("цели: задачи расписания: создано %v, снято %v", created, removed)
+			}
+			return
+		}
+	}()
 	log.Printf("anytext-goals %s: %s, installation %s, gateway %s, deeds %s",
 		version, *addr, self, proxy, a.deeds.path)
 	log.Fatal(http.ListenAndServe(*addr, a.routes()))

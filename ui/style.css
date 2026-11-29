@@ -228,3 +228,7 @@ footer {
 .cal-grid button.sel { background: var(--accent); color: #fff; }
 .cal-foot { display: flex; justify-content: space-between; margin-top: 6px; }
 .cal-foot button { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 2px 4px; }
+
+/* The rhythm switch: quiet, under the list, with the result of the last change next to it. */
+.rhythm { margin: 10px 0 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.rhythm .muted { color: var(--muted); }

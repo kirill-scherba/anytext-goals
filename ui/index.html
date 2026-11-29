@@ -53,6 +53,13 @@
       <ul class="goals" id="goals"></ul>
       <p class="empty" id="goals-empty" hidden data-i18n="noGoals">Целей нет.</p>
       <p class="stale" id="stale" hidden><button type="button" class="text" id="show-stale"></button></p>
+
+      <!-- The rhythm: the module keeps three tasks in the installation's schedule. Off means the
+           tasks are removed; goals still work, they just stop being asked about (29.11.2026). -->
+      <p class="rhythm">
+        <label class="check"><input type="checkbox" id="review-on" /> <span data-i18n="rhythm">план дня, обзор недели и уборка месяца</span></label>
+        <span class="muted" id="rhythm-note"></span>
+      </p>
     </section>
 
     <section id="tab-deeds" hidden>
