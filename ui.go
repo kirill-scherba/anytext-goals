@@ -18,7 +18,7 @@ import (
 	"strings"
 )
 
-//go:embed ui/index.html ui/app.js ui/style.css
+//go:embed ui/index.html ui/app.js ui/style.css agent.md
 var uiFS embed.FS
 
 var (
@@ -51,3 +51,6 @@ func (a *app) page(w http.ResponseWriter, r *http.Request) {
 		"Script":  pageScript,
 	})
 }
+
+// agentReference is what the installation hands to the agent: a description, not a command.
+var agentReference = mustAsset("agent.md")

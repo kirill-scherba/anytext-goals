@@ -40,6 +40,13 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/deeds/update", a.updateDeed)
 	mux.HandleFunc("POST /api/deeds/delete", a.deleteDeed)
 	mux.HandleFunc("POST /mcp", a.mcp)
+	// The reference the agent reads when it needs to understand a question about goals: where they
+	// live, what their fields mean, and what it may do with them (29.11.2026).
+	mux.HandleFunc("GET /agent.md", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write([]byte(agentReference))
+	})
 	mux.HandleFunc("GET /mcp", a.mcp)
 
 	// The screen: one page with everything inside it, for the reason written in ui.go.

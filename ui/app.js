@@ -31,7 +31,7 @@ const STRINGS = {
     goalTitlePh: 'чего хотите достичь', priorityPh: 'приоритет', labelsPh: 'метки через запятую',
     descPh: 'описание (необязательно)', deedPh: 'что сделать', withoutGoal: 'без цели',
     showDone: 'показывать закрытые', noGoals: 'Целей нет.', noDeeds: 'Дел нет.',
-    stale: 'Не двигались три месяца: {n}. Показать',
+    stale: 'Не двигались больше месяца: {n}. Показать',
     moved: 'двигалась {ago}', today: 'сегодня', yesterday: 'вчера',
     daysAgo: '{n} дн. назад', monthsAgo: '{n} мес. назад', yearsAgo: '{n} г. назад',
     overdue: 'просрочено на {n} дн.', dueToday: 'срок сегодня', leftDays: 'осталось {n} дн.',
@@ -50,7 +50,7 @@ const STRINGS = {
     goalTitlePh: 'what you want to achieve', priorityPh: 'priority', labelsPh: 'labels, comma separated',
     descPh: 'description (optional)', deedPh: 'what to do', withoutGoal: 'no goal',
     showDone: 'show completed', noGoals: 'No goals.', noDeeds: 'No deeds.',
-    stale: 'Not moving for three months: {n}. Show',
+    stale: 'Not moving for over a month: {n}. Show',
     moved: 'moved {ago}', today: 'today', yesterday: 'yesterday',
     daysAgo: '{n} days ago', monthsAgo: '{n} months ago', yearsAgo: '{n} years ago',
     overdue: '{n} days overdue', dueToday: 'due today', leftDays: '{n} days left',
@@ -341,7 +341,7 @@ function goalEditor(g) {
 }
 
 function isStale(g) {
-  return g.status === 'active' && g.updated_at && (Date.now() / 1000 - g.updated_at) > 90 * 86400;
+  return g.status === 'active' && g.updated_at && (Date.now() / 1000 - g.updated_at) > 30 * 86400;
 }
 
 function renderGoals() {
